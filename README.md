@@ -173,4 +173,4 @@ Inspired by the open-source *Infinite-Storage-Glitch* experiment.
 
 ## License
 
-MIT
+Distributed under the MIT License. See [LICENSE](LICENSE) for more information.
