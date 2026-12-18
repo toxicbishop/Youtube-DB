@@ -10,8 +10,8 @@
 ### Setup:
 ```bash
 # 1. Clone repository
-git clone https://github.com/toxicbishop/youtube-as-a-database.git
-cd youtube-as-a-database
+git clone https://github.com/toxicbishop/Youtube-DB.git
+cd Youtube-DB
 
 # 2. Create virtual environment
 python -m venv .venv

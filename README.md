@@ -55,18 +55,21 @@ flowchart LR
 ## Project layout
 
 ```
-youtube-as-a-database/
+Youtube-DB/
 ├── docs/           # Architecture, encoding science, API spec, and guides
+├── tests/          # Unit and integration tests (pytest)
 ├── codec.py        # bytes <-> frames (8x8 blocks, Reed-Solomon, per-frame CRC)
 ├── video.py        # frames <-> mp4 via FFmpeg
 ├── store.py        # append-only writer + SQLite index
 ├── reader.py       # section download + decode one record
-├── api.py          # FastAPI: GET /customer/{id}
+├── api.py          # FastAPI: GET /customer/{id}, PUT /customer/{id}, POST /flush, GET /stats
 ├── seed.py         # generates 1,000 fake customers
+├── calibrate.py    # compression & block-size calibration suite
 ├── static/
 │   └── index.html  # UI with a very honest loading spinner
 ├── schema.sql      # SQLite index schema DDL
 ├── requirements.txt
+├── requirements-dev.txt
 └── README.md
 ```
 
@@ -83,23 +86,15 @@ youtube-as-a-database/
 ### Install
 
 ```bash
-git clone https://github.com/toxicbishop/youtube-as-a-database.git
-cd youtube-as-a-database
+git clone https://github.com/toxicbishop/Youtube-DB.git
+cd Youtube-DB
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+# Optional, for running tests:
+pip install -r requirements-dev.txt
 ```
 
-`requirements.txt`:
-
-```
-numpy
-opencv-python
-reedsolo
-yt-dlp
-fastapi
-uvicorn
-cryptography
-```
+Core dependencies in [`requirements.txt`](requirements.txt) (pinned in the repo): `numpy`, `opencv-python-headless`, `reedsolo`, `yt-dlp`, `fastapi`, and `uvicorn`.
 
 ### Run
 
@@ -109,7 +104,7 @@ python seed.py
 
 # 2. Upload the generated video to YouTube as Unlisted (manually via YouTube Studio)
 #    then register its ID:
-python store.py register --video-id <YOUTUBE_VIDEO_ID>
+python store.py register --segment seg_0001 --video-id <YOUTUBE_VIDEO_ID>
 
 # 3. Start the API
 uvicorn api:app --reload
@@ -130,6 +125,7 @@ curl http://localhost:8000/customer/402
 | `GET`  | `/customer/{id}` | Fetch a record (expect 5 to 10 seconds) |
 | `PUT`  | `/customer/{id}` | Queue an update (applied on next flush) |
 | `POST` | `/flush` | Encode pending updates into a new video and repoint the index |
+| `GET`  | `/stats` | Return segment, uploaded, record, and pending counts |
 
 ---
 
